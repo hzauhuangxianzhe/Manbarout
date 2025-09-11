@@ -1,5 +1,3 @@
-Manbarout
-================
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
@@ -97,49 +95,33 @@ head(data_df_cotton, 3)
 #> 3 1_1192478     gene HC04_A01  1192478 0.376262000     #CCCCCC             2
 ```
 
-### 🎭 Generated Plot
-
-When you run the example code above, it generates a circular Manhattan
-plot showing: - **eQTL track** (outer): Expression QTLs in red/gray -
-**TAD-QTL track** (middle): Topologically Associated Domain QTLs in
-green/gray  
-- **Loop-QTL track** (inner): Chromatin Loop QTLs in blue/gray
-
-The plot displays 26 cotton chromosomes (D13-D01, A13-A01) with
-significance thresholds and grid lines for each track.
-
-``` r
-# Generate example plot with custom settings
-config <- list(
-    geometry = list(y_grows_outward = FALSE, chr_compression = 0.6),
-    output = list(output_format = "png", plot_width = 10, plot_height = 10, dpi = 300),
-    points = list(size_mode = "by_significance", alpha_mode = "by_value")
-)
-
-result <- Manbarout(
-    chromosome_df = chromosome_df_cotton,
-    track_df = track_df_cotton,
-    data_df = data_df_cotton,
-    config = config
-)
-```
-
 ## 📋 Data Requirements
 
-**Chromosome DataFrame:** - `chr_id`: Chromosome identifier -
-`chr_name`: Display name  
-- `chr_length`: Length in base pairs - `display_order`: Plotting order -
-`chr_color`: Color code
+### Chromosome DataFrame:
 
-**Track DataFrame:** - `track_id`: Track identifier - `track_name`:
-Display name - `track_order`: Track order (innermost to outermost) -
-`radius_inner`, `radius_outer`: Track boundaries (0-1) -
-`significance_threshold`: P-value threshold
+- **chr_id**: Chromosome identifier
+- **chr_name**: Display name  
+- **chr_length**: Length in base pairs
+- **display_order**: Plotting order
+- **chr_color**: Color code
 
-**Data DataFrame:** - `point_id`: Point identifier - `track_id`: Track
-assignment - `chr_id`: Chromosome location - `position`: Genomic
-position - `p_value`: Association p-value - `point_color`: Point color -
-`draw_priority`: Drawing order (optional)
+### Track DataFrame:
+
+- **track_id**: Track identifier
+- **track_name**: Display name
+- **track_order**: Track order (innermost to outermost)
+- **radius_inner**, **radius_outer**: Track boundaries (0-1)
+- **significance_threshold**: P-value threshold
+
+### Data DataFrame:
+
+- **point_id**: Point identifier
+- **track_id**: Track assignment
+- **chr_id**: Chromosome location
+- **position**: Genomic position
+- **p_value**: Association p-value
+- **point_color**: Point color
+- **draw_priority**: Drawing order (optional)
 
 ## 📚 Citation
 
