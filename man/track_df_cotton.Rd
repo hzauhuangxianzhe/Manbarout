@@ -5,7 +5,7 @@
 \alias{track_df_cotton}
 \title{Example Track Configuration Data for Cotton QTLs}
 \format{
-A data frame with 3 rows and 17 variables, including:
+A data frame with 3 rows and 17 variables:
 \describe{
 \item{track_id}{Unique identifier for the track ('gene', 'tad', 'loop').}
 \item{track_name}{Display name for the track ('eQTL', 'TAD-QTL', 'Loop-QTL').}
@@ -13,6 +13,18 @@ A data frame with 3 rows and 17 variables, including:
 \item{radius_inner}{The inner radius for the track (0.0 to 1.0).}
 \item{radius_outer}{The outer radius for the track (0.0 to 1.0).}
 \item{significance_threshold}{The p-value threshold for the track.}
+\item{axis_color}{Color for the axis lines.}
+\item{axis_lwd}{Line width for the axis.}
+\item{axis_position}{Position of the axis in radians.}
+\item{grid_color}{Color for grid lines.}
+\item{grid_lwd}{Line width for grid lines.}
+\item{label_cex}{Text size for labels.}
+\item{label_offset}{Offset distance for labels.}
+\item{threshold_color}{Color for significance threshold line.}
+\item{threshold_lty}{Line type for threshold.}
+\item{threshold_lwd}{Line width for threshold.}
+\item{tick_length}{Length of tick marks.}
+\item{tick_lwd}{Line width for ticks.}
 }
 }
 \source{
