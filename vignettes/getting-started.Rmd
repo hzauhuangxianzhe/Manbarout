@@ -1,0 +1,89 @@
+---
+title: "Plotting a Cotton QTL Circular Manhattan Plot with ManbaroutR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with ManbaroutR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+This tutorial demonstrates how to use the `ManbaroutR` package and its built-in example dataset from a *Gossypium hirsutum* (cotton) QTL study to create a professional, multi-track circular Manhattan plot.
+
+### 1. Loading the Package and Data
+
+First, we load the `ManbaroutR` package. The package includes pre-processed example data that can be loaded directly using the `data()` function.
+
+```{r setup}
+# Load the ManbaroutR package
+library(Manbarout)
+
+# Load the pre-processed cotton example data
+data(chromosome_df_cotton)
+data(track_df_cotton)
+data(data_df_cotton)
+```
+
+### 2. Defining the Plot Configuration and Generating the Plot
+
+Next, we will create a `config` list to specify the plot's style in detail. For example, we will set the Y-axis to grow inward and specify the output as a high-resolution PNG image.
+
+```{r plot, eval=FALSE}
+# NOTE: We use `eval=FALSE` here so that the vignette can be built quickly
+# without actually generating the large plot file. In your own R session,
+# you would run this code chunk directly to create the plot.
+
+# Define the plot configuration
+plot_config <- list(
+  geometry = list(
+    inter_chr_gap   = 3e7,
+    chr_compression = 0.6,
+    y_grows_outward = FALSE
+  ),
+  output = list(
+    output_file   = "cotton_qtl_vignette_plot",
+    output_format = "png",
+    plot_width    = 8,
+    plot_height   = 8,
+    dpi           = 300
+  ),
+  points = list(
+    cex = 0.4
+  ),
+  layer_priority = list(
+    grid = 100,
+    thresholds = 2,
+    points = 10,
+    yaxis = 1
+  )
+)
+
+# Call the main function to generate the plot
+Manbarout(
+  chromosome_df = chromosome_df_cotton,
+  track_df      = track_df_cotton,
+  data_df       = data_df_cotton,
+  config        = plot_config
+)
+```
+
+When you run the code above in your own R session, a file named `cotton_qtl_vignette_plot.png` will be generated in your current working directory.
+
+### 3. (Advanced) Running from Raw Data
+
+The package also provides the raw data files used to generate the example dataset. You can use the `system.file()` function to find their paths, allowing you to reproduce the entire data processing pipeline.
+
+```{r advanced-usage}
+# This demonstrates how to locate the raw data files included in the package.
+genome_file_path <- system.file("extdata", "l128.genome.lst", package = "ManbaroutR")
+print(genome_file_path)
+
+eqtl_file_path <- system.file("extdata", "extracted_eQTL_data.tsv", package = "ManbaroutR")
+print(eqtl_file_path)
+```
