@@ -3,7 +3,7 @@ Manbarout
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# Manbarout
+# Manbarout 🧬
 
 [![R](https://img.shields.io/badge/R-%E2%89%A53.5-blue.svg)](https://www.r-project.org/)
 [![License:
@@ -17,23 +17,23 @@ Manbarout creates highly customizable, multi-track circular Manhattan
 plots for genomic association studies including GWAS, QTL mapping, and
 other genomic analyses.
 
-## Features
+## ✨ Features
 
-- Multi-track visualization in concentric circular tracks
-- Fine-grained control over colors, point sizes, and transparency
-- Publication-ready outputs (JPG, PNG, PDF, TIFF)
-- Smart Y-axis scaling with automatic tick placement
-- Point priority system for overlapping data
-- Adjustable chromosome compression
+- 🎯 Multi-track visualization in concentric circular tracks
+- 🎨 Fine-grained control over colors, point sizes, and transparency
+- 📊 Publication-ready outputs (JPG, PNG, PDF, TIFF)
+- 📏 Smart Y-axis scaling with automatic tick placement
+- 🔢 Point priority system for overlapping data
+- 📐 Adjustable chromosome compression
 
-## Installation
+## 📦 Installation
 
 ``` r
 # Install from GitHub
 devtools::install_github("hzauhuangxianzhe/Manbarout")
 ```
 
-## Quick Start
+## 🚀 Quick Start
 
 ``` r
 library(Manbarout)
@@ -51,7 +51,7 @@ result <- Manbarout(
 )
 ```
 
-## Example Output
+## 📊 Example Data
 
 The package includes example data from a *Gossypium hirsutum* (cotton)
 QTL study with three tracks:
@@ -97,7 +97,7 @@ head(data_df_cotton, 3)
 #> 3 1_1192478     gene HC04_A01  1192478 0.376262000     #CCCCCC             2
 ```
 
-### Generated Plot
+### 🎭 Generated Plot
 
 When you run the example code above, it generates a circular Manhattan
 plot showing: - **eQTL track** (outer): Expression QTLs in red/gray -
@@ -108,36 +108,14 @@ green/gray
 The plot displays 26 cotton chromosomes (D13-D01, A13-A01) with
 significance thresholds and grid lines for each track.
 
-<figure>
-<img src="man/figures/cotton_example_plot.png" alt="Example Plot" />
-<figcaption aria-hidden="true">Example Plot</figcaption>
-</figure>
-
-*Figure: Multi-track circular Manhattan plot showing eQTL, TAD-QTL, and
-Loop-QTL results across the cotton genome*
-
-## Advanced Usage
-
 ``` r
-# Custom configuration
+# Generate example plot with custom settings
 config <- list(
-    geometry = list(
-        y_grows_outward = FALSE,
-        chr_compression = 0.6
-    ),
-    output = list(
-        output_format = "png",
-        plot_width = 10,
-        plot_height = 10,
-        dpi = 300
-    ),
-    points = list(
-        size_mode = "by_significance",
-        alpha_mode = "by_value"
-    )
+    geometry = list(y_grows_outward = FALSE, chr_compression = 0.6),
+    output = list(output_format = "png", plot_width = 10, plot_height = 10, dpi = 300),
+    points = list(size_mode = "by_significance", alpha_mode = "by_value")
 )
 
-# Generate plot with custom settings
 result <- Manbarout(
     chromosome_df = chromosome_df_cotton,
     track_df = track_df_cotton,
@@ -146,7 +124,7 @@ result <- Manbarout(
 )
 ```
 
-## Data Requirements
+## 📋 Data Requirements
 
 **Chromosome DataFrame:** - `chr_id`: Chromosome identifier -
 `chr_name`: Display name  
@@ -163,17 +141,17 @@ assignment - `chr_id`: Chromosome location - `position`: Genomic
 position - `p_value`: Association p-value - `point_color`: Point color -
 `draw_priority`: Drawing order (optional)
 
-## Citation
+## 📚 Citation
 
     Huang Xianzhe (2024). Manbarout: Universal Circular Manhattan Plots for Genomic Data 
     Visualization. R package version 1.0.0. 
     https://github.com/hzauhuangxianzhe/Manbarout
 
-## License
+## 📄 License
 
 MIT License. See [LICENSE](LICENSE) file for details.
 
-## Issues and Support
+## 🛠️ Support
 
 - [GitHub Issues](https://github.com/hzauhuangxianzhe/Manbarout/issues)
 - Documentation: `?Manbarout`
