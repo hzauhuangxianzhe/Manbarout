@@ -1,15 +1,18 @@
+################################################################################
+### FILE START: coordinates.R
+################################################################################
+
 # --- File: R/coordinates.R ---
 # Contains all functions for coordinate calculation and transformation.
-
 #' @title Linearize Genome
 #' @description Converts the chromosome layout into a one-dimensional linear coordinate system.
 #' @keywords internal
-linearize_genome <- function(chromosome_df, chr_compression, inter_chr_gap, y_axis_angle) {
+linearize_genome <- function(chromosome_df, layout_cfg, y_axis_angle) {
   chr_ordered <- chromosome_df %>%
     dplyr::arrange(display_order) %>%
     dplyr::mutate(
-      compressed_len = chr_length * chr_compression,
-      chr_len_gap    = compressed_len + inter_chr_gap,
+      compressed_len = chr_length * layout_cfg$chr_compression,
+      chr_len_gap    = compressed_len + layout_cfg$inter_chr_gap,
       cumulative_pos = cumsum(as.numeric(chr_len_gap)),
       start_pos      = dplyr::lag(cumulative_pos, default = 0),
       end_pos        = start_pos + compressed_len,
@@ -18,7 +21,7 @@ linearize_genome <- function(chromosome_df, chr_compression, inter_chr_gap, y_ax
 
   total_len <- max(chr_ordered$cumulative_pos)
   data_angle_range <- 2 * pi
-  last_gap_center  <- chr_ordered$end_pos[nrow(chr_ordered)] + inter_chr_gap / 2
+  last_gap_center  <- chr_ordered$end_pos[nrow(chr_ordered)] + layout_cfg$inter_chr_gap / 2
   start_angle <- y_axis_angle - (last_gap_center / total_len) * data_angle_range
 
   list(
@@ -64,3 +67,7 @@ map_value_to_radius <- function(value, y_lim, r_inner, r_outer, y_grows_outward)
     r_outer - t_val * (r_outer - r_inner)
   }
 }
+
+################################################################################
+### FILE END: coordinates.R
+################################################################################

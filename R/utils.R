@@ -1,17 +1,24 @@
+################################################################################
+### FILE START: utils.R
+################################################################################
+
 # --- File: R/utils.R ---
 # Contains general-purpose helper functions.
-
 #' @title Resolve Parameter Value for a Specific Track
 #' @keywords internal
 resolve_param_per_track <- function(param, track_id, fallback) {
   if (is.null(param)) return(fallback)
-  if ((is.numeric(param) || is.character(param)) && length(param) == 1) return(param)
+  if ((is.numeric(param) || is.character(param)) && length(param) == 1 && is.null(names(param))) return(param)
   if (is.list(param)) {
     if (!is.null(param[[track_id]])) return(param[[track_id]])
     if (!is.null(param[["default"]])) return(param[["default"]])
   }
+  if ((is.numeric(param) || is.character(param)) && !is.null(names(param))) {
+      if(track_id %in% names(param)) return(param[[track_id]])
+  }
   fallback
 }
+
 
 #' @title Resolve DPI for a Specific Output Format
 #' @keywords internal
@@ -31,12 +38,10 @@ resolve_dpi <- function(dpi_param, fmt, fallback = 300) {
 validate_color <- function(colors, default = "black") {
   sapply(colors, function(color) {
     if (is.na(color) || is.null(color) || !nzchar(color)) {
-      # No warning for empty/NA, just return default
       return(default)
     }
     tryCatch({
       rgb_vals <- grDevices::col2rgb(color)
-      # Check if col2rgb returned NA values, indicating an invalid color name
       if (any(is.na(rgb_vals))) {
         warning("Invalid color '", color, "', replaced with '", default, "'.", call. = FALSE)
         return(default)
@@ -52,18 +57,18 @@ validate_color <- function(colors, default = "black") {
 
 #' @title Open Graphics Device
 #' @keywords internal
-open_graphics_device <- function(base_name, fmt, width, height, dpi_param) {
-  fn <- paste0(base_name, ".", tolower(fmt))
-  the_dpi <- resolve_dpi(dpi_param, fmt)
+open_graphics_device <- function(output_cfg) {
+  fn <- paste0(output_cfg$file, ".", tolower(output_cfg$format))
+  the_dpi <- resolve_dpi(output_cfg$dpi, output_cfg$format)
 
-  switch(tolower(fmt),
-         "jpg"  = grDevices::jpeg(filename = fn, width = width, height = height, units = "in", res = the_dpi),
-         "jpeg" = grDevices::jpeg(filename = fn, width = width, height = height, units = "in", res = the_dpi),
-         "png"  = grDevices::png(filename = fn, width = width, height = height, units = "in", res = the_dpi),
-         "tiff" = grDevices::tiff(filename = fn, width = width, height = height, units = "in", res = the_dpi, compression = "lzw"),
-         "tif"  = grDevices::tiff(filename = fn, width = width, height = height, units = "in", res = the_dpi, compression = "lzw"),
-         "pdf"  = grDevices::pdf(file = fn, width = width, height = height, onefile = FALSE),
-         stop("Unsupported output_format: ", fmt)
+  switch(tolower(output_cfg$format),
+         "jpg"  = grDevices::jpeg(filename = fn, width = output_cfg$width, height = output_cfg$height, units = "in", res = the_dpi),
+         "jpeg" = grDevices::jpeg(filename = fn, width = output_cfg$width, height = output_cfg$height, units = "in", res = the_dpi),
+         "png"  = grDevices::png(filename = fn, width = output_cfg$width, height = output_cfg$height, units = "in", res = the_dpi),
+         "tiff" = grDevices::tiff(filename = fn, width = output_cfg$width, height = output_cfg$height, units = "in", res = the_dpi, compression = "lzw"),
+         "tif"  = grDevices::tiff(filename = fn, width = output_cfg$width, height = output_cfg$height, units = "in", res = the_dpi, compression = "lzw"),
+         "pdf"  = grDevices::pdf(file = fn, width = output_cfg$width, height = output_cfg$height, onefile = FALSE),
+         stop("Unsupported output_format: ", output_cfg$format)
   )
 
   list(filename = fn, dpi = the_dpi)
@@ -130,5 +135,10 @@ utils::globalVariables(c(
   "track_order", "display_order", "chr_length", "compressed_len",
   "chr_len_gap", "cumulative_pos", "start_pos", "chr_id",
   "p_value", "position", "compressed_pos", "plot_position",
-  "p_value_transformed", "track_id"
+  "p_value_transformed", "track_id", "max_p"
 ))
+
+
+################################################################################
+### FILE END: utils.R
+################################################################################

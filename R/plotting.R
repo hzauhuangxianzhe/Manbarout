@@ -1,3 +1,7 @@
+################################################################################
+### FILE START: plotting.R
+################################################################################
+
 # --- File: R/plotting.R ---
 # Contains all low-level drawing functions that interact with the graphics device.
 
@@ -107,7 +111,7 @@ draw_yaxis <- function(track_configs, tick_orientation, y_grows_outward) {
   }
 }
 
-#' @title Draw All Data Points (Final Corrected Version)
+#' @title Draw All Data Points
 #' @keywords internal
 draw_all_points <- function(track_configs, linear_result, point_cfg, y_grows_outward) {
   pool <- list()
@@ -129,13 +133,11 @@ draw_all_points <- function(track_configs, linear_result, point_cfg, y_grows_out
     cex_vals <- calculate_point_sizes(td, cfg, point_cfg)
     alpha_vals <- calculate_point_alphas(td, cfg, point_cfg)
 
-    # Corrected color handling: process each color individually
     safe_colors_rgb <- sapply(td$point_color, function(col) {
       valid_col <- validate_color(col, default = "black")
       return(as.vector(grDevices::col2rgb(valid_col, alpha = TRUE)))
     })
 
-    # Corrected matrix creation and validation
     if (nrow(safe_colors_rgb) != 4) {
       stop("Color processing failed: expected 4 rows (RGBA) but got ", nrow(safe_colors_rgb))
     }
@@ -156,18 +158,15 @@ draw_all_points <- function(track_configs, linear_result, point_cfg, y_grows_out
     )
   }
 
-  # Enhanced error handling and drawing
   if (length(pool) > 0) {
     tryCatch({
       pts <- dplyr::bind_rows(pool)
-      pts <- pts[order(pts$priority, decreasing = TRUE), , drop = FALSE]
+      pts <- pts[order(pts$priority, decreasing = FALSE), , drop = FALSE]
 
-      # Final validation of plotting data
       valid_idx <- is.finite(pts$x) & is.finite(pts$y) & !is.na(pts$col)
       if (any(valid_idx)) {
-        # Safe type conversion for pch
         safe_pch <- suppressWarnings(as.numeric(pts$pch[valid_idx]))
-        safe_pch[is.na(safe_pch)] <- 19 # Default to solid circle if conversion fails
+        safe_pch[is.na(safe_pch)] <- 19
 
         graphics::points(pts$x[valid_idx], pts$y[valid_idx],
                          col = pts$col[valid_idx],
@@ -183,30 +182,34 @@ draw_all_points <- function(track_configs, linear_result, point_cfg, y_grows_out
 #' @title Render the Entire Plot
 #' @description Calls all drawing functions in the correct, prioritized order.
 #' @keywords internal
-render_plot <- function(linear_result, track_configs, cfg) {
+render_plot <- function(linear_result, track_configs, layout_cfg, axis_grid_cfg, point_cfg) {
 
   graphics::par(mar = c(0.2, 0.2, 0.2, 0.2), xpd = TRUE)
   graphics::plot(NULL, xlim = c(-1.2, 1.2), ylim = c(-1.2, 1.2), type = "n", axes = FALSE, xlab = "", ylab = "", asp = 1)
 
-  draw_chromosome_track(linear_result, cfg$geometry$chr_track_radius)
+  draw_chromosome_track(linear_result, layout_cfg$chr_track_radius)
 
   layers <- data.frame(
-    layer = c("grid", "thresholds", "points", "yaxis"),
-    prio  = c(cfg$layer_priority$grid, cfg$layer_priority$thresholds, cfg$layer_priority$points, cfg$layer_priority$yaxis),
-    tie   = 1:4,
+    layer = names(layout_cfg$layer_priorities),
+    prio  = layout_cfg$layer_priorities,
+    tie   = rank(-layout_cfg$layer_priorities, ties.method = "first"),
     stringsAsFactors = FALSE
   )
   layers <- layers[order(layers$prio, layers$tie, decreasing = TRUE), ]
 
   for (layer_name in layers$layer) {
     if (layer_name == "grid") {
-      draw_grids(track_configs, cfg$geometry$y_grows_outward)
+      draw_grids(track_configs, axis_grid_cfg$y_grows_outward)
     } else if (layer_name == "thresholds") {
-      draw_thresholds(track_configs, cfg$geometry$y_grows_outward)
+      draw_thresholds(track_configs, axis_grid_cfg$y_grows_outward)
     } else if (layer_name == "points") {
-      draw_all_points(track_configs, linear_result, cfg$points, cfg$geometry$y_grows_outward)
+      draw_all_points(track_configs, linear_result, point_cfg, axis_grid_cfg$y_grows_outward)
     } else if (layer_name == "yaxis") {
-      draw_yaxis(track_configs, cfg$yaxis$tick_orientation, cfg$geometry$y_grows_outward)
+      draw_yaxis(track_configs, axis_grid_cfg$tick_orientation, axis_grid_cfg$y_grows_outward)
     }
   }
 }
+
+################################################################################
+### FILE END: plotting.R
+################################################################################

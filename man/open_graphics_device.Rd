@@ -4,7 +4,7 @@
 \alias{open_graphics_device}
 \title{Open Graphics Device}
 \usage{
-open_graphics_device(base_name, fmt, width, height, dpi_param)
+open_graphics_device(output_cfg)
 }
 \description{
 Open Graphics Device

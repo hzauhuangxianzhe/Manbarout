@@ -36,33 +36,10 @@ chromosome_df_cotton <- genome_info %>%
   select(chr_id, chr_name, chr_length, display_order, chr_color) %>%
   arrange(display_order)
 
-# Step 4: Process Track and Point Data
-message("Processing track and point data...")
+# Step 4: Process Point Data
+message("Processing point data...")
 
-# Track Definition
-track_df_cotton <- data.frame(
-  track_id               = c("gene",  "tad",     "loop"),
-  track_name             = c("eQTL",  "TAD-QTL", "Loop-QTL"),
-  track_order            = c(1,       2,         3),
-  radius_inner           = c(0.20,    0.45,      0.70),
-  radius_outer           = c(0.40,    0.65,      0.90),
-  significance_threshold = c(0.05,    0.01,      0.01),
-  threshold_color        = "#D43F3A",
-  threshold_lty          = 2,
-  threshold_lwd          = 1,
-  axis_color             = "black",
-  axis_lwd               = 1,
-  axis_position          = pi/2,
-  tick_length            = 0.015,
-  tick_lwd               = 1.2,
-  label_cex              = 0.40,
-  label_offset           = 0.015,
-  grid_color             = "#F0F0F0",
-  grid_lwd               = 1,
-  stringsAsFactors       = FALSE
-)
-
-# Helper function to parse variant IDs
+# Helper function to parse variant IDs (no changes needed here)
 parse_data <- function(df) {
   df %>%
     mutate(
@@ -144,9 +121,58 @@ loop_df <- loop %>%
 data_df_cotton <- bind_rows(gene_df, tad_df, loop_df)
 
 # Step 5: Save the processed data frames to the `data/` directory
-# This command must be run from within your RStudio Project.
-# It will create a file named `data/cotton_data.rda`.
-message("Saving processed data to data/cotton_data.rda...")
-usethis::use_data(chromosome_df_cotton, track_df_cotton, data_df_cotton, overwrite = TRUE)
+message("Saving processed data to data/ directory...")
+usethis::use_data(chromosome_df_cotton, data_df_cotton, overwrite = TRUE)
 
 message("Data processing and saving complete.")
+
+
+# Step 6: Example of how to call the new Manbarout function
+# This part is for demonstration and shows how to use the final, most logical API.
+
+if (TRUE) {
+
+  # Call the refactored Manbarout function using the final control function structure
+  Manbarout(
+    chromosome_df = chromosome_df_cotton,
+    data_df = data_df_cotton,
+
+    # 1. Global Layout & Chromosome Ring (using defaults)
+    layout = manbar_control_layout(),
+
+    # 2. Data Track Definition & Positioning
+    tracks = manbar_control_tracks(
+      ids = c("gene", "tad", "loop"),
+      names =  c("eQTL", "TAD-QTL", "Loop-QTL"),
+      significance_thresholds = c(0.05, 0.05, 0.05),
+      # Radii are now logically grouped with the tracks they define
+      track_radii = list(
+        c(0.70, 0.90),  # for "gene" track (outermost)
+        c(0.45, 0.65),  # for "tad" track (middle)
+        c(0.20, 0.40)   # for "loop" track (innermost)
+      )
+    ),
+
+    # 3. Y-Axis and Grid Lines
+    axis_grid = manbar_control_axis_grid(
+      y_grows_outward = FALSE,
+      threshold_colors = "#D43F3A",
+      axis_positions = pi / 2
+    ),
+
+    # 4. Data Point Style
+    points = manbar_control_points(
+      size_mode = "by_significance",
+      size_range = c(0.2, 0.6),
+      alpha_mode = "by_significance",
+      alpha_range = c(0.5, 1.0)
+    ),
+
+    # 5. Output Settings
+    output = manbar_control_output(
+      file = "Final_Manbarout_Plot_Example",
+      format = "png",
+      dpi = 300
+    )
+  )
+}

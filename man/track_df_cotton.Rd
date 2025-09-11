@@ -3,38 +3,39 @@
 \docType{data}
 \name{track_df_cotton}
 \alias{track_df_cotton}
-\title{Example Track Configuration Data for Cotton QTLs}
+\title{Example Track Configuration Data for Gossypium hirsutum}
 \format{
-A data frame with 3 rows and 17 variables:
+A data frame with track configuration variables:
 \describe{
 \item{track_id}{Unique identifier for the track ('gene', 'tad', 'loop').}
-\item{track_name}{Display name for the track ('eQTL', 'TAD-QTL', 'Loop-QTL').}
-\item{track_order}{The integer order for plotting the tracks (1, 2, 3).}
-\item{radius_inner}{The inner radius for the track (0.0 to 1.0).}
-\item{radius_outer}{The outer radius for the track (0.0 to 1.0).}
-\item{significance_threshold}{The p-value threshold for the track.}
-\item{axis_color}{Color for the axis lines.}
-\item{axis_lwd}{Line width for the axis.}
-\item{axis_position}{Position of the axis in radians.}
-\item{grid_color}{Color for grid lines.}
-\item{grid_lwd}{Line width for grid lines.}
-\item{label_cex}{Text size for labels.}
-\item{label_offset}{Offset distance for labels.}
-\item{threshold_color}{Color for significance threshold line.}
-\item{threshold_lty}{Line type for threshold.}
-\item{threshold_lwd}{Line width for threshold.}
-\item{tick_length}{Length of tick marks.}
-\item{tick_lwd}{Line width for ticks.}
+\item{track_name}{Display name for the track used as Y-axis labels.}
+\item{track_order}{Order of tracks from outer to inner (1, 2, 3).}
+\item{significance_threshold}{P-value threshold for significance lines.}
+\item{radius_inner}{Inner radius boundary of the track.}
+\item{radius_outer}{Outer radius boundary of the track.}
+\item{axis_position}{Angular position of the Y-axis for this track.}
+\item{axis_color}{Color of the axis line.}
+\item{axis_lwd}{Line width of the axis.}
+\item{grid_color}{Color of the grid lines.}
+\item{grid_lwd}{Line width of the grid lines.}
+\item{threshold_color}{Color of the significance threshold line.}
+\item{threshold_lty}{Line type of the threshold line.}
+\item{threshold_lwd}{Line width of the threshold line.}
+\item{tick_length}{Length of the axis tick marks.}
+\item{tick_lwd}{Line width of the tick marks.}
+\item{label_cex}{Text size of the axis labels.}
+\item{label_offset}{Offset distance of the labels from tick marks.}
 }
 }
 \source{
-Created for the package example.
+Generated from track configuration parameters for cotton genome visualization.
 }
 \usage{
 track_df_cotton
 }
 \description{
-A dataset defining the three concentric tracks for the cotton QTL example:
-eQTL, TAD-QTL, and Loop-QTL.
+A dataset containing track configuration information for the cotton genome example.
+This data frame provides pre-configured track layout and styling parameters
+for the three-track visualization (gene, TAD, loop QTLs).
 }
 \keyword{datasets}

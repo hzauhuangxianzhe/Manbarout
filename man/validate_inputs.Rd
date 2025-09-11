@@ -4,7 +4,7 @@
 \alias{validate_inputs}
 \title{Validate Input Data}
 \usage{
-validate_inputs(chromosome_df, track_df, data_df, layer_priority)
+validate_inputs(chromosome_df, data_df)
 }
 \description{
 Checks the structure and content of all input data frames for validity.

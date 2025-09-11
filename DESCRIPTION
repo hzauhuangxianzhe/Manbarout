@@ -1,7 +1,7 @@
 Package: Manbarout
 Type: Package
-Title: Universal Circular Manhattan Plots for Genomic Data Visualization
-Version: 1.0.0
+Title: Manhattan Plot R Package
+Version: 1.1.0
 Authors@R: c(
     person(
       "Xianzhe", "Huang",

@@ -4,7 +4,7 @@
 \alias{linearize_genome}
 \title{Linearize Genome}
 \usage{
-linearize_genome(chromosome_df, chr_compression, inter_chr_gap, y_axis_angle)
+linearize_genome(chromosome_df, layout_cfg, y_axis_angle)
 }
 \description{
 Converts the chromosome layout into a one-dimensional linear coordinate system.

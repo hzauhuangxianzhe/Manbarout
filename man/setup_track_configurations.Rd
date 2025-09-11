@@ -4,16 +4,9 @@
 \alias{setup_track_configurations}
 \title{Set Up Configurations for Each Track}
 \usage{
-setup_track_configurations(
-  track_ordered,
-  processed_data,
-  y_ticks_config,
-  tick_length_config,
-  label_offset_config
-)
+setup_track_configurations(track_ordered, processed_data, y_ticks_config)
 }
 \description{
-Loops through all tracks and generates a configuration list for each,
-containing all necessary information for plotting.
+Loops through all tracks and generates a configuration list for each.
 }
 \keyword{internal}

@@ -4,7 +4,7 @@
 \alias{render_plot}
 \title{Render the Entire Plot}
 \usage{
-render_plot(linear_result, track_configs, cfg)
+render_plot(linear_result, track_configs, layout_cfg, axis_grid_cfg, point_cfg)
 }
 \description{
 Calls all drawing functions in the correct, prioritized order.

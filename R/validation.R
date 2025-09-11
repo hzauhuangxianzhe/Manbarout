@@ -1,5 +1,80 @@
+################################################################################
+### FILE START: validation.R
+################################################################################
+
 # --- File: R/validation.R ---
 # Contains functions for input data validation and track configuration setup.
+#' @title Calculate Automatic Radii for Tracks
+#' @description Divides a given radius range into N equal-width tracks.
+#' @keywords internal
+calculate_auto_radii <- function(n_tracks, radius_range = c(0.2, 0.92)) {
+  if (n_tracks <= 0) return(data.frame(radius_inner = numeric(), radius_outer = numeric()))
+
+  total_width <- radius_range[2] - radius_range[1]
+  track_width <- total_width / n_tracks
+
+  # Order from outermost to innermost
+  outers <- seq(from = radius_range[2], by = -track_width, length.out = n_tracks)
+  inners <- outers - track_width
+
+  data.frame(radius_inner = inners, radius_outer = outers)
+}
+
+#' @title Build Track Data Frame from Parameters
+#' @description Creates a track configuration data frame from vectors of parameters.
+#' @keywords internal
+build_track_df_from_params <- function(tracks_cfg, axis_grid_cfg) {
+  n_tracks <- length(tracks_cfg$ids)
+
+  if (length(tracks_cfg$names) != n_tracks || length(tracks_cfg$significance_thresholds) != n_tracks) {
+    stop("Lengths of 'ids', 'names', and 'significance_thresholds' in manbar_control_tracks() must match.")
+  }
+
+  if (is.null(tracks_cfg$track_radii)) {
+    radii <- calculate_auto_radii(n_tracks, tracks_cfg$data_track_radius)
+  } else {
+    track_radii <- tracks_cfg$track_radii
+    if (!is.list(track_radii)) stop("'track_radii' must be a list.")
+    if (length(track_radii) != n_tracks) {
+      stop("Length of 'track_radii' (", length(track_radii), ") must match length of 'ids' (", n_tracks, ").")
+    }
+    all_valid <- sapply(track_radii, function(r) {
+        is.numeric(r) && length(r) == 2 && !any(is.na(r)) && r[1] < r[2] && r[1] >= 0 && r[2] <= 1
+    })
+    if (!all(all_valid)) {
+        stop("Each element of 'track_radii' must be a numeric vector of length 2 in the form c(inner, outer), where 0 <= inner < outer <= 1.")
+    }
+    radii_matrix <- do.call(rbind, track_radii)
+    radii <- as.data.frame(radii_matrix)
+    colnames(radii) <- c("radius_inner", "radius_outer")
+  }
+
+  track_df <- data.frame(
+    track_id = tracks_cfg$ids,
+    track_name = tracks_cfg$names,
+    significance_threshold = tracks_cfg$significance_thresholds,
+    track_order = seq_len(n_tracks),
+    stringsAsFactors = FALSE
+  )
+  track_df <- cbind(track_df, radii)
+
+  # Process optional style parameters from the axis_grid_cfg list
+  param_to_col_map <- list(
+    threshold_colors = "threshold_color", threshold_ltys = "threshold_lty", threshold_lwds = "threshold_lwd",
+    axis_colors = "axis_color", axis_lwds = "axis_lwd", axis_positions = "axis_position",
+    tick_lengths = "tick_length", tick_lwds = "tick_lwd",
+    label_cexs = "label_cex", label_offsets = "label_offset",
+    grid_colors = "grid_color", grid_lwds = "grid_lwd"
+  )
+
+  for (param_name in names(param_to_col_map)) {
+    col_name <- param_to_col_map[[param_name]]
+    values <- axis_grid_cfg[[param_name]] # Get values from the config list
+    track_df[[col_name]] <- rep_len(values, n_tracks)
+  }
+
+  return(track_df)
+}
 
 #' @title Smartly Calculate Y-Axis Range and Ticks
 #' @keywords internal
@@ -32,10 +107,9 @@ build_yaxis_for_track <- function(values, track_id, y_ticks_config) {
 }
 
 #' @title Set Up Configurations for Each Track
-#' @description Loops through all tracks and generates a configuration list for each,
-#' containing all necessary information for plotting.
+#' @description Loops through all tracks and generates a configuration list for each.
 #' @keywords internal
-setup_track_configurations <- function(track_ordered, processed_data, y_ticks_config, tick_length_config, label_offset_config) {
+setup_track_configurations <- function(track_ordered, processed_data, y_ticks_config) {
   track_configs <- list()
 
   for (i in seq_len(nrow(track_ordered))) {
@@ -44,15 +118,13 @@ setup_track_configurations <- function(track_ordered, processed_data, y_ticks_co
 
     if (nrow(tdat) > 0) {
       yinfo <- build_yaxis_for_track(tdat$p_value_transformed, tid, y_ticks_config)
-
       track_base_config <- as.list(track_ordered[i, ])
-
       track_configs[[i]] <- c(
         track_base_config,
         list(
           yaxis = yinfo,
-          tick_length_final = resolve_param_per_track(tick_length_config, tid, track_ordered$tick_length[i]),
-          label_offset_final = resolve_param_per_track(label_offset_config, tid, track_ordered$label_offset[i]),
+          tick_length_final = track_ordered$tick_length[i],
+          label_offset_final = track_ordered$label_offset[i],
           data = tdat
         )
       )
@@ -68,37 +140,35 @@ setup_track_configurations <- function(track_ordered, processed_data, y_ticks_co
 #' @title Validate Input Data
 #' @description Checks the structure and content of all input data frames for validity.
 #' @keywords internal
-validate_inputs <- function(chromosome_df, track_df, data_df, layer_priority) {
-  # Validate chromosome_df
-  req_chr <- c("chr_id", "chr_name", "chr_length", "display_order", "chr_color")
+validate_inputs <- function(chromosome_df, data_df) {
+  req_chr <- c("chr_id", "chr_name", "display_order", "chr_color")
   if (!all(req_chr %in% names(chromosome_df))) {
     stop("'chromosome_df' is missing required columns: ", paste(setdiff(req_chr, names(chromosome_df)), collapse=", "))
   }
-  if (!is.numeric(chromosome_df$chr_length)) stop("'chromosome_df$chr_length' must be a numeric vector.")
+
+  if (!"chr_length" %in% names(chromosome_df)) {
+      message("`chr_length` column not found in `chromosome_df`. Calculating from data points...")
+      chromosome_df$chr_length <- NA_real_
+  }
+
+  chrs_to_calc <- unique(chromosome_df$chr_id[is.na(chromosome_df$chr_length)])
+  if (length(chrs_to_calc) > 0) {
+      message("Calculating lengths for chromosomes: ", paste(chrs_to_calc, collapse=", "))
+      max_pos <- data_df %>%
+          dplyr::filter(chr_id %in% chrs_to_calc) %>%
+          dplyr::group_by(chr_id) %>%
+          dplyr::summarise(max_p = max(position, na.rm = TRUE))
+
+      chromosome_df <- chromosome_df %>%
+          dplyr::left_join(max_pos, by = "chr_id") %>%
+          dplyr::mutate(chr_length = ifelse(is.na(chr_length), max_p, chr_length)) %>%
+          dplyr::select(-max_p)
+  }
+
   if (any(is.na(chromosome_df$chr_length) | !is.finite(chromosome_df$chr_length) | chromosome_df$chr_length <= 0)) {
-    stop("'chromosome_df$chr_length' contains invalid values (NA, Inf, or <= 0).")
+    stop("'chromosome_df$chr_length' contains invalid values (NA, Inf, or <= 0) after calculation.")
   }
 
-  # Validate track_df
-  req_track <- c("track_id", "track_name", "track_order", "radius_inner", "radius_outer", "significance_threshold")
-  if (!all(req_track %in% names(track_df))) {
-    stop("'track_df' is missing required columns: ", paste(setdiff(req_track, names(track_df)), collapse=", "))
-  }
-  if (any(track_df$radius_inner >= track_df$radius_outer)) stop("'track_df' contains rows where radius_inner >= radius_outer.")
-
-  # Add default style columns to track_df if they are missing
-  defaults <- list(
-    threshold_color = "red", threshold_lty = 2, threshold_lwd = 1.0,
-    axis_color = "black", axis_lwd = 1.0, axis_position = pi/2,
-    tick_length = 0.015, tick_lwd = 1.2,
-    label_cex = 0.40, label_offset = 0.015,
-    grid_color = "#F0F0F0", grid_lwd = 1.0
-  )
-  for (nm in names(defaults)) {
-    if (!nm %in% names(track_df)) track_df[[nm]] <- defaults[[nm]]
-  }
-
-  # Validate data_df
   req_data <- c("point_id", "track_id", "chr_id", "position", "p_value", "point_color")
   if (!all(req_data %in% names(data_df))) {
     stop("'data_df' is missing required columns: ", paste(setdiff(req_data, names(data_df)), collapse=", "))
@@ -108,19 +178,18 @@ validate_inputs <- function(chromosome_df, track_df, data_df, layer_priority) {
   data_df$draw_priority[is.na(data_df$draw_priority)] <- Inf
 
   n_before <- nrow(data_df)
+  valid_chrs <- chromosome_df$chr_id
   data_df <- data_df[is.finite(data_df$position) & data_df$position > 0, ]
   data_df <- data_df[is.finite(data_df$p_value) & data_df$p_value > 0 & data_df$p_value <= 1, ]
-  data_df <- data_df[data_df$chr_id %in% chromosome_df$chr_id, ]
-  data_df <- data_df[data_df$track_id %in% track_df$track_id, ]
+  data_df <- data_df[data_df$chr_id %in% valid_chrs, ]
   n_after <- nrow(data_df)
   if (n_after < n_before) {
-    message(n_before - n_after, " points were removed due to invalid values (position, p_value, chr_id, or track_id).")
+    message(n_before - n_after, " points were removed due to invalid values (position, p_value, or chr_id).")
   }
 
-  req_layers <- c("grid", "thresholds", "points", "yaxis")
-  if (!all(req_layers %in% names(layer_priority))) {
-    stop("'config$layer_priority' must include: ", paste(req_layers, collapse=", "))
-  }
-
-  return(list(chromosome_df = chromosome_df, track_df = track_df, data_df = data_df))
+  return(list(chromosome_df = chromosome_df, data_df = data_df))
 }
+
+################################################################################
+### FILE END: validation.R
+################################################################################

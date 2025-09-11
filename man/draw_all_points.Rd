@@ -2,11 +2,11 @@
 % Please edit documentation in R/plotting.R
 \name{draw_all_points}
 \alias{draw_all_points}
-\title{Draw All Data Points (Final Corrected Version)}
+\title{Draw All Data Points}
 \usage{
 draw_all_points(track_configs, linear_result, point_cfg, y_grows_outward)
 }
 \description{
-Draw All Data Points (Final Corrected Version)
+Draw All Data Points
 }
 \keyword{internal}
