@@ -13,15 +13,7 @@ stars](https://img.shields.io/github/stars/hzauhuangxianzhe/Manbarout)](https://
 
 **通用圆形曼哈顿图R包 - 基因组数据可视化的专业工具**
 
-Manbarout是一个专为基因组数据可视化设计的R包，能够生成高质量的多轨道圆形曼哈顿图。该包采用模块化的控制函数架构，提供直观且功能强大的API接口，支持高度自定义的绘图参数配置。
-
-## 核心特性
-
-- **模块化架构**: 通过控制函数分组管理参数，逻辑清晰
-- **高度可定制**: 支持轨道布局、颜色样式、坐标轴等全面配置  
-- **多轨道支持**: 可同时展示多种类型的基因组关联数据
-- **专业输出**: 支持多种高质量图像格式，适合科研出版
-- **性能优化**: 针对大规模基因组数据进行了优化处理
+Manbarout是一个专为多种组学数据可视化设计的R包，能够生成高质量的多轨道圆形曼哈顿图。该包采用模块化的控制函数架构，提供直观且功能强大的API接口，支持高度自定义的绘图参数配置。
 
 ## 安装
 
@@ -48,7 +40,7 @@ result <- Manbarout(
   data_df = data_df_cotton,
   tracks = manbar_control_tracks(
     ids = c("gene", "tad", "loop"),
-    names = c("基因QTL", "域QTL", "环QTL"),
+    names = c("eQTL", "TAD-QTL", "loop-QTL"),
     significance_thresholds = c(0.05, 0.01, 0.001)
   )
 )
@@ -58,17 +50,31 @@ result <- Manbarout(
 
 ### chromosome_df (必需)
 
-包含染色体信息的数据框，需要以下列： - `chr_id` - 染色体唯一标识符 -
-`chr_name` - 染色体显示名称  
-- `display_order` - 排列顺序 - `chr_color` - 显示颜色 - `chr_length` -
-染色体长度(bp)，可选，如未提供将自动计算
+包含染色体信息的数据框，需要以下列：
+
+- `chr_id`:染色体唯一标识符
+- `chr_name`:染色体显示名称
+- `display_order`:排列顺序
+- `chr_color`:显示颜色
+- `chr_length`:染色体长度(bp)，可选，如未提供将自动计算
 
 ### data_df (必需)
 
-包含数据点信息的数据框，需要以下列： - `point_id` - 数据点唯一标识符 -
-`track_id` - 轨道标识符 - `chr_id` - 染色体标识符  
-- `position` - 染色体位置(bp) - `p_value` - P值 (0,1\] - `point_color` -
-点颜色 - `draw_priority` - 绘制优先级(可选)
+包含数据点信息的数据框，需要以下列：
+
+- `point_id`:数据点唯一标识符
+
+- `track_id`:轨道标识符
+
+- `chr_id`:染色体标识符
+
+- `position`:染色体位置(bp)
+
+- `p_value`:P值(Manbarout没有自带FDR，请自行FDR)
+
+- `point_color`:点颜色
+
+- `draw_priority`:绘制优先级(可选)
 
 ## 参数配置
 
